@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matheeasypeasy</title>
+
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+}
+
+.container {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.card {
+  background: #1e293b;
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.aufgabe {
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.controls {
+  text-align: center;
+}
+
+button {
+  padding: 12px 18px;
+  margin: 8px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  background: #22c55e;
+  color: white;
+}
+
+select {
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.solution {
+  margin-top: 20px;
+  background: #020617;
+  padding: 15px;
+  border-radius: 15px;
+  display: none;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.math {
+  font-family: "Courier New", monospace;
+}
+
+@media (min-width: 768px) {
+  .container { max-width: 600px; margin: auto; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <header>🧠 Matheeasypeasy</header>
+
+  <div class="card">
+    <div class="aufgabe" id="aufgabe"></div>
+
+    <div class="controls">
+      <select id="difficulty">
+        <option value="easy">Einfach</option>
+        <option value="normal">Normal</option>
+        <option value="hard">Schwer</option>
+      </select>
+      <br>
+      <button onclick="neueAufgabe()">Neue Aufgabe</button>
+      <button onclick="zeigeLoesung()">Lösung</button>
+    </div>
+
+    <div class="solution" id="loesung"></div>
+  </div>
+</div>
+
+<script>
+let p, q;
+
+function zufall(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function neueAufgabe() {
+  let diff = document.getElementById("difficulty").value;
+
+  if(diff === "easy") {
+    let x1 = zufall(-5,5);
+    let x2 = zufall(-5,5);
+    p = -(x1 + x2);
+    q = x1 * x2;
+  }
+  else if(diff === "normal") {
+    p = zufall(-10,10);
+    q = zufall(-10,10);
+  }
+  else {
+    p = zufall(-20,20);
+    q = zufall(-20,20);
+  }
+
+  document.getElementById("aufgabe").innerHTML = `x² + ${p}x + ${q} = 0`;
+  document.getElementById("loesung").style.display = "none";
+}
+
+function zeigeLoesung() {
+  let halbP = p/2;
+  let diskr = halbP*halbP - q;
+
+  let html = `
+  <div class="math">
+  x = -p/2 ± √((p/2)² - q)<br><br>
+
+  x = ${-p}/2 ± √((${p}/2)² - (${q}))<br><br>
+
+  x = ${-halbP} ± √(${halbP*halbP} - ${q})<br>
+  x = ${-halbP} ± √(${diskr})<br><br>
+  `;
+
+  if(diskr < 0) {
+    html += "Keine reelle Lösung";
+  } else {
+    let wurzel = Math.sqrt(diskr);
+    let x1 = -halbP + wurzel;
+    let x2 = -halbP - wurzel;
+
+    html += `
+    x₁ = ${x1.toFixed(2)}<br>
+    x₂ = ${x2.toFixed(2)}
+    `;
+  }
+
+  html += "</div>";
+
+  let div = document.getElementById("loesung");
+  div.innerHTML = html;
+  div.style.display = "block";
+}
+
+neueAufgabe();
+</script>
+
+</body>
+</html>
